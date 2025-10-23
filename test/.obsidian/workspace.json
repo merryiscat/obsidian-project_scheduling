@@ -1,0 +1,186 @@
+{
+  "main": {
+    "id": "b5b3c2fee27feb26",
+    "type": "split",
+    "children": [
+      {
+        "id": "01dbc293d91c0fc7",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "346aa4f5166cf779",
+            "type": "leaf",
+            "state": {
+              "type": "kanban-board-view",
+              "state": {
+                "file": "tde/Dashboard.md"
+              },
+              "icon": "layout-dashboard",
+              "title": "Dashboard"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "vertical"
+  },
+  "left": {
+    "id": "02c7bcef0a8ea776",
+    "type": "split",
+    "children": [
+      {
+        "id": "ce590adaa4a2ff4c",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "396258bb58a6882a",
+            "type": "leaf",
+            "state": {
+              "type": "file-explorer",
+              "state": {
+                "sortOrder": "alphabetical",
+                "autoReveal": false
+              },
+              "icon": "lucide-folder-closed",
+              "title": "파일 탐색기"
+            }
+          },
+          {
+            "id": "daeb54ad13fff3dc",
+            "type": "leaf",
+            "state": {
+              "type": "search",
+              "state": {
+                "query": "",
+                "matchingCase": false,
+                "explainSearch": false,
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical"
+              },
+              "icon": "lucide-search",
+              "title": "검색"
+            }
+          },
+          {
+            "id": "5fab37f07e266e5a",
+            "type": "leaf",
+            "state": {
+              "type": "bookmarks",
+              "state": {},
+              "icon": "lucide-bookmark",
+              "title": "북마크"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300
+  },
+  "right": {
+    "id": "8f9d16a897d4157d",
+    "type": "split",
+    "children": [
+      {
+        "id": "b4ef82c125cd2a88",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "1f1d2ab298e184fa",
+            "type": "leaf",
+            "state": {
+              "type": "backlink",
+              "state": {
+                "file": "환영합니다!.md",
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical",
+                "showSearch": false,
+                "searchQuery": "",
+                "backlinkCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-coming-in",
+              "title": "환영합니다! 의 백링크"
+            }
+          },
+          {
+            "id": "953c33def8470a60",
+            "type": "leaf",
+            "state": {
+              "type": "outgoing-link",
+              "state": {
+                "file": "환영합니다!.md",
+                "linksCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-going-out",
+              "title": "환영합니다! 의 나가는 링크"
+            }
+          },
+          {
+            "id": "4d7994aa555b698e",
+            "type": "leaf",
+            "state": {
+              "type": "tag",
+              "state": {
+                "sortOrder": "frequency",
+                "useHierarchy": true,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-tags",
+              "title": "태그"
+            }
+          },
+          {
+            "id": "04686218d4f46162",
+            "type": "leaf",
+            "state": {
+              "type": "outline",
+              "state": {
+                "file": "환영합니다!.md",
+                "followCursor": false,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-list",
+              "title": "환영합니다! 의 개요"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300,
+    "collapsed": true
+  },
+  "left-ribbon": {
+    "hiddenItems": {
+      "switcher:빠른 전환기 열기": false,
+      "graph:그래프 뷰 열기": false,
+      "canvas:새 캔버스 만들기": false,
+      "daily-notes:오늘의 일일 노트 열기": false,
+      "templates:템플릿 삽입": false,
+      "command-palette:명령어 팔레트 열기": false,
+      "bases:새 베이스 생성하기": false
+    }
+  },
+  "active": "346aa4f5166cf779",
+  "lastOpenFiles": [
+    "tde/Dashboard.md",
+    "통합 일정 관리.md",
+    "tde",
+    "32/Dashboard.md",
+    "6+2/Dashboard.md",
+    "6+2",
+    "32",
+    "Test Project/Dashboard.md",
+    "dd/Dashboard.md",
+    "dd",
+    "Test Project",
+    "무제.base",
+    "환영합니다!.md"
+  ]
+}

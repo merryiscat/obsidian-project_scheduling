@@ -16,13 +16,14 @@ export const KANBAN_STYLES = `
 /* Column Styles */
 .kanban-column {
 	flex: 1;
-	min-width: 280px;
-	max-width: 350px;
+	min-width: 400px;
+	max-width: 500px;
 	background-color: var(--background-secondary);
 	border-radius: 8px;
-	padding: 12px;
+	padding: 16px;
 	display: flex;
 	flex-direction: column;
+	height: calc(100vh - 120px);
 }
 
 .kanban-column-header {
@@ -32,6 +33,12 @@ export const KANBAN_STYLES = `
 	padding: 8px 12px;
 	margin-bottom: 12px;
 	border-bottom: 2px solid var(--background-modifier-border);
+}
+
+.kanban-column-title {
+	display: flex;
+	align-items: center;
+	gap: 8px;
 }
 
 .kanban-column-header h3 {
@@ -50,10 +57,39 @@ export const KANBAN_STYLES = `
 	font-weight: 500;
 }
 
+.kanban-add-button {
+	background-color: var(--interactive-accent);
+	color: var(--text-on-accent);
+	border: none;
+	border-radius: 4px;
+	width: 24px;
+	height: 24px;
+	font-size: 18px;
+	font-weight: bold;
+	cursor: pointer;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	transition: all 0.2s ease;
+	padding: 0;
+	line-height: 1;
+}
+
+.kanban-add-button:hover {
+	background-color: var(--interactive-accent-hover);
+	transform: scale(1.1);
+}
+
+.kanban-add-button:active {
+	transform: scale(0.95);
+}
+
 /* Column Content (Drop Zone) */
 .kanban-column-content {
 	flex: 1;
-	min-height: 100px;
+	min-height: 200px;
+	max-height: calc(100vh - 220px);
+	overflow-y: auto;
 	padding: 4px;
 	border-radius: 4px;
 	transition: background-color 0.2s;

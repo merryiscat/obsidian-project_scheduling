@@ -26,13 +26,52 @@ export class MarkdownParser {
 		const lines = content.split('\n');
 		const columns: KanbanColumn[] = [];
 		let currentColumn: KanbanColumn | null = null;
+		let currentColumnName = '';
 
-		for (const line of lines) {
-			// Column header (## ColumnName)
+		for (let i = 0; i < lines.length; i++) {
+			const line = lines[i];
+
+			// Column header (## ColumnName) - old format
 			if (line.startsWith('## ')) {
 				const columnName = line.substring(3).trim();
 				currentColumn = { name: columnName, tasks: [] };
 				columns.push(currentColumn);
+				currentColumnName = columnName;
+				continue;
+			}
+
+			// Column separator (---) - new format
+			// Look ahead to find column name (first non-empty, non-separator line after ---)
+			if (line.trim() === '---' && !line.startsWith('---\nkanban-plugin')) {
+				// Find the column name in previous non-empty lines or next line
+				let columnName = '';
+
+				// Check if previous line has column name
+				if (i > 0) {
+					const prevLine = lines[i - 1].trim();
+					if (prevLine && !prevLine.startsWith('-') && !prevLine.match(/^- \[([ x])\]/)) {
+						columnName = prevLine;
+					}
+				}
+
+				// If no name found above, check next line
+				if (!columnName && i < lines.length - 1) {
+					const nextLine = lines[i + 1].trim();
+					if (nextLine && !nextLine.startsWith('-') && !nextLine.match(/^- \[([ x])\]/)) {
+						columnName = nextLine;
+					}
+				}
+
+				if (columnName && columnName !== currentColumnName) {
+					currentColumn = { name: columnName, tasks: [] };
+					columns.push(currentColumn);
+					currentColumnName = columnName;
+				}
+				continue;
+			}
+
+			// Skip line if it's a column name we already processed
+			if (line.trim() === currentColumnName) {
 				continue;
 			}
 
@@ -73,20 +112,29 @@ export class MarkdownParser {
 		lines.push('---');
 		lines.push('');
 
-		// Add columns and tasks
-		for (const column of board.columns) {
-			lines.push(`## ${column.name}`);
-			lines.push('');
+		// Add columns and tasks with --- separators
+		for (let i = 0; i < board.columns.length; i++) {
+			const column = board.columns[i];
 
+			// Add column name
+			lines.push(column.name);
+
+			// Add tasks
 			for (const task of column.tasks) {
 				const checkbox = task.completed ? '[x]' : '[ ]';
 				lines.push(`- ${checkbox} ${task.text}`);
 			}
 
-			lines.push('');
+			// Add separator (except after last column)
+			if (i < board.columns.length - 1) {
+				lines.push('');
+				lines.push('---');
+				lines.push('');
+			}
 		}
 
 		// Add kanban settings footer
+		lines.push('');
 		lines.push('');
 		lines.push('%% kanban:settings');
 		lines.push('```');

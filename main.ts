@@ -1,4 +1,4 @@
-import { App, Modal, Notice, Plugin, PluginSettingTab, Setting, TFolder, TFile } from 'obsidian';
+import { App, Modal, Notice, Plugin, PluginSettingTab, Setting, TFolder, TFile, MarkdownView } from 'obsidian';
 import { DASHBOARD_TEMPLATE } from './src/templates/dashboard';
 import { SCHEDULE_TEMPLATE } from './src/templates/schedule';
 import { KanbanView, VIEW_TYPE_KANBAN } from './src/kanban/KanbanView';
@@ -33,14 +33,8 @@ export default class ProjectDashboardPlugin extends Plugin {
 		// Register Kanban View
 		this.registerView(
 			VIEW_TYPE_KANBAN,
-			(leaf) => {
-				// We'll set the file later when opening
-				return new KanbanView(leaf, null as any);
-			}
+			(leaf) => new KanbanView(leaf)
 		);
-
-		// Register file extension for Dashboard.md files to open as kanban
-		this.registerExtensions(['md'], VIEW_TYPE_KANBAN);
 
 		// Create Project 명령어
 		this.addCommand({
@@ -60,10 +54,26 @@ export default class ProjectDashboardPlugin extends Plugin {
 			}
 		});
 
+		// Open as Kanban 명령어
+		this.addCommand({
+			id: 'open-as-kanban',
+			name: 'Open current file as Kanban',
+			checkCallback: (checking: boolean) => {
+				const file = this.app.workspace.getActiveFile();
+				if (file && file.extension === 'md') {
+					if (!checking) {
+						this.openAsKanban(file);
+					}
+					return true;
+				}
+				return false;
+			}
+		});
+
 		// 플러그인 활성화 시 통합 일정 자동 생성
 		if (this.settings.autoCreateSchedule) {
-			this.app.workspace.onLayoutReady(() => {
-				this.checkAndCreateSchedule();
+			this.app.workspace.onLayoutReady(async () => {
+				await this.checkAndCreateSchedule();
 			});
 		}
 
@@ -72,6 +82,28 @@ export default class ProjectDashboardPlugin extends Plugin {
 
 		// Load CSS
 		this.loadStyles();
+
+		// 파일이 열릴 때 frontmatter를 확인하여 칸반 뷰로 전환
+		this.registerEvent(
+			this.app.workspace.on('file-open', async (file) => {
+				if (file) {
+					const content = await this.app.vault.read(file);
+					// frontmatter에 kanban-plugin: board가 있는지 확인
+					if (content.includes('kanban-plugin: board')) {
+						setTimeout(async () => {
+							const activeView = this.app.workspace.getActiveViewOfType(MarkdownView);
+							if (activeView && activeView.file?.path === file.path) {
+								const leaf = activeView.leaf;
+								await leaf.setViewState({
+									type: VIEW_TYPE_KANBAN,
+									state: { file: file.path }
+								});
+							}
+						}, 100);
+					}
+				}
+			})
+		);
 
 		console.log('Project Dashboard plugin loaded');
 	}
@@ -126,7 +158,7 @@ export default class ProjectDashboardPlugin extends Plugin {
 			await this.app.vault.create(dashboardPath, DASHBOARD_TEMPLATE);
 			new Notice(`Dashboard created at ${dashboardPath}`);
 
-			// Dashboard 파일을 Kanban 뷰로 열기
+			// Dashboard 파일을 칸반 뷰로 열기
 			const dashboardFile = this.app.vault.getAbstractFileByPath(dashboardPath);
 			if (dashboardFile instanceof TFile) {
 				const leaf = this.app.workspace.getLeaf();
@@ -134,10 +166,6 @@ export default class ProjectDashboardPlugin extends Plugin {
 					type: VIEW_TYPE_KANBAN,
 					state: { file: dashboardPath }
 				});
-				// Create and set the view properly
-				const view = new KanbanView(leaf, dashboardFile);
-				(leaf as any).view = view;
-				await view.onOpen();
 			}
 
 		} catch (error) {
@@ -197,6 +225,17 @@ export default class ProjectDashboardPlugin extends Plugin {
 			console.log('Integrated schedule not found, creating...');
 			await this.createIntegratedSchedule();
 		}
+	}
+
+	/**
+	 * 파일을 칸반 뷰로 열기
+	 */
+	async openAsKanban(file: TFile) {
+		const leaf = this.app.workspace.getLeaf();
+		await leaf.setViewState({
+			type: VIEW_TYPE_KANBAN,
+			state: { file: file.path }
+		});
 	}
 }
 

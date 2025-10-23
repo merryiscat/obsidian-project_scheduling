@@ -4,12 +4,12 @@ import { MarkdownParser, KanbanBoard, KanbanColumn, KanbanTask } from './Markdow
 export const VIEW_TYPE_KANBAN = 'kanban-board-view';
 
 export class KanbanView extends ItemView {
-	private file: TFile;
+	private file: TFile | null;
 	private board: KanbanBoard;
 
-	constructor(leaf: WorkspaceLeaf, file: TFile) {
+	constructor(leaf: WorkspaceLeaf, file?: TFile) {
 		super(leaf);
-		this.file = file;
+		this.file = file || null;
 	}
 
 	getViewType(): string {
@@ -17,7 +17,7 @@ export class KanbanView extends ItemView {
 	}
 
 	getDisplayText(): string {
-		return this.file.basename;
+		return this.file?.basename || 'Kanban Board';
 	}
 
 	getIcon(): string {
@@ -29,7 +29,25 @@ export class KanbanView extends ItemView {
 		contentEl.empty();
 		contentEl.addClass('kanban-board-container');
 
-		await this.loadAndRender();
+		if (this.file) {
+			await this.loadAndRender();
+		}
+	}
+
+	async setState(state: any, result: any): Promise<void> {
+		if (state?.file) {
+			const file = this.app.vault.getAbstractFileByPath(state.file);
+			if (file instanceof TFile) {
+				this.file = file;
+				await this.loadAndRender();
+			}
+		}
+	}
+
+	getState(): any {
+		return {
+			file: this.file?.path
+		};
 	}
 
 	async onClose() {
@@ -41,6 +59,8 @@ export class KanbanView extends ItemView {
 	 * Load file content and render board
 	 */
 	async loadAndRender() {
+		if (!this.file) return;
+
 		const content = await this.app.vault.read(this.file);
 		this.board = MarkdownParser.parse(content);
 		this.render();
@@ -69,10 +89,21 @@ export class KanbanView extends ItemView {
 
 		// Column header
 		const headerEl = columnEl.createDiv({ cls: 'kanban-column-header' });
-		headerEl.createEl('h3', { text: column.name });
-		headerEl.createEl('span', {
+
+		const titleContainer = headerEl.createDiv({ cls: 'kanban-column-title' });
+		titleContainer.createEl('h3', { text: column.name });
+		titleContainer.createEl('span', {
 			text: `${column.tasks.length}`,
 			cls: 'kanban-column-count'
+		});
+
+		// Add task button
+		const addButton = headerEl.createEl('button', {
+			text: '+',
+			cls: 'kanban-add-button'
+		});
+		addButton.addEventListener('click', () => {
+			this.addTask(column.name);
 		});
 
 		// Column content (drop zone)
@@ -276,6 +307,8 @@ export class KanbanView extends ItemView {
 			return;
 		}
 
+		if (!this.file) return;
+
 		try {
 			// Create the new note
 			const newFile = await this.app.vault.create(
@@ -305,6 +338,24 @@ export class KanbanView extends ItemView {
 	}
 
 	/**
+	 * Add a new task
+	 */
+	private async addTask(columnName: string) {
+		const taskText = prompt('새 작업 입력:');
+		if (taskText && taskText.trim()) {
+			const column = this.board.columns.find(c => c.name === columnName);
+			if (column) {
+				column.tasks.push({
+					text: taskText.trim(),
+					completed: false
+				});
+				await this.save();
+				this.render();
+			}
+		}
+	}
+
+	/**
 	 * Delete a task
 	 */
 	private async deleteTask(columnName: string, taskIndex: number) {
@@ -320,6 +371,7 @@ export class KanbanView extends ItemView {
 	 * Save board to file
 	 */
 	private async save() {
+		if (!this.file) return;
 		const content = MarkdownParser.generate(this.board);
 		await this.app.vault.modify(this.file, content);
 	}
